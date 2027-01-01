@@ -43,6 +43,7 @@ class AnthropicClient
             (int) data_get($payload, 'usage.output_tokens', str_word_count($text)),
             (int) ((microtime(true) - $started) * 1000),
             false,
+            is_int(data_get($payload, 'usage.input_tokens')) && is_int(data_get($payload, 'usage.output_tokens')),
         );
     }
 }

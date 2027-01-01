@@ -17,3 +17,13 @@ export function formatDate(value?: string) {
         minute: '2-digit',
     }).format(new Date(value));
 }
+
+const usd = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 9,
+});
+
+export function formatCost(cost: number | null) {
+    return cost === null ? 'Sem estimativa' : usd.format(cost);
+}
