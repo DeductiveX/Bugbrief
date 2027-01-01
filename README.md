@@ -89,6 +89,19 @@ Depois limpe a config:
 php artisan config:clear
 ```
 
+### Custo estimado por análise
+
+Rode `php artisan migrate`. Defina os dois preços do modelo no `.env`, em USD por **1.000 tokens**. Exemplo fictício para testar a conta:
+
+```env
+SONNET_35_INPUT_USD_PER_1K=0.002
+SONNET_35_OUTPUT_USD_PER_1K=0.005
+```
+
+Com 250 tokens de entrada e 10 de saída, a estimativa seria US$ 0,00055. Para Haiku 3 ou Opus 3, substitua `SONNET_35` por `HAIKU_3` ou `OPUS_3`. Cadastre outros modelos em `config/ai.php`. A chave exata tem prioridade sobre a família sem o sufixo de data ou `-latest`. Atualize o cache de configuração e confira os preços em Configurações.
+
+O painel soma os valores conhecidos das análises bem-sucedidas no mês do servidor. Um aviso indica registros sem preço ou consumo informado, inclusive os anteriores à migração. O modo mock custa zero. Alterar os preços não recalcula o histórico. A estimativa considera apenas entrada e saída e pode diferir da fatura.
+
 ## Docker Opcional
 
 ```bash
@@ -226,6 +239,10 @@ Then clear config:
 ```bash
 php artisan config:clear
 ```
+
+### Estimated analysis costs
+
+Run `php artisan migrate`, set both USD rates per 1,000 tokens for the model in [the pricing configuration](config/ai.php) and refresh the config cache. Verify the rates in Settings. Only new successful calls with reported usage are priced. The dashboard flags missing estimates separately from the current month's known subtotal. Mock runs cost zero.
 
 ## Optional Docker
 

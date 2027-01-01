@@ -12,5 +12,6 @@ class AiResponse
         public readonly int $completionTokens,
         public readonly int $latencyMs,
         public readonly bool $mocked,
+        public readonly bool $hasReportedUsage = true,
     ) {}
 }

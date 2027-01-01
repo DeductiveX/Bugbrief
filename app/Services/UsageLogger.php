@@ -19,6 +19,7 @@ class UsageLogger
             'latency_ms' => $response->latencyMs,
             'mocked' => $response->mocked,
             'status' => 'ok',
+            'estimated_cost_usd' => UsageCost::estimate($response),
         ]);
     }
 

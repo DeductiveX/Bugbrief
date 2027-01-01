@@ -6,6 +6,7 @@ use App\Models\AiUsageLog;
 use App\Models\BugAnalysis;
 use App\Models\PromptTemplate;
 use App\Services\BugAnalysisService;
+use App\Services\UsageCost;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,8 +16,18 @@ class BugAnalysisController extends Controller
 {
     public function dashboard(): Response
     {
+        $start = now()->startOfMonth();
+        $month = AiUsageLog::where('status', 'ok')
+            ->where('mocked', false)
+            ->where('created_at', '>=', $start)
+            ->where('created_at', '<', $start->copy()->addMonth())
+            ->selectRaw('SUM(estimated_cost_usd) AS total, COUNT(*) - COUNT(estimated_cost_usd) AS unpriced')
+            ->first();
+
         return Inertia::render('Dashboard', [
             'stats' => [
+                'monthCost' => $month->total === null && $month->unpriced ? null : (float) $month->total,
+                'unpriced' => (int) $month->unpriced,
                 'analyses' => BugAnalysis::count(),
                 'critical' => BugAnalysis::whereIn('severity', ['critica', 'alta'])->count(),
                 'mocked' => AiUsageLog::where('mocked', true)->count(),
@@ -48,14 +59,18 @@ class BugAnalysisController extends Controller
     public function index(): Response
     {
         return Inertia::render('Analyses/Index', [
-            'analyses' => BugAnalysis::latest()->paginate(12)->through(fn (BugAnalysis $analysis) => [
-                'id' => $analysis->id,
-                'title' => $analysis->title,
-                'stack' => $analysis->stack,
-                'severity' => $analysis->severity,
-                'provider' => $analysis->provider,
-                'created_at' => $analysis->created_at?->toIso8601String(),
-            ]),
+            'analyses' => BugAnalysis::latest()
+                ->withSum('usageLogs as cost', 'estimated_cost_usd')
+                ->withExists(['usageLogs as unpriced' => fn ($logs) => $logs->whereNull('estimated_cost_usd')])
+                ->paginate(12)->through(fn (BugAnalysis $analysis) => [
+                    'estimated_cost_usd' => $analysis->unpriced || $analysis->cost === null ? null : round((float) $analysis->cost, 9),
+                    'id' => $analysis->id,
+                    'title' => $analysis->title,
+                    'stack' => $analysis->stack,
+                    'severity' => $analysis->severity,
+                    'provider' => $analysis->provider,
+                    'created_at' => $analysis->created_at?->toIso8601String(),
+                ]),
         ]);
     }
 
@@ -79,6 +94,7 @@ class BugAnalysisController extends Controller
             'settings' => [
                 'provider' => blank(config('services.anthropic.key')) ? 'MockAiProvider' : 'Anthropic',
                 'model' => config('services.anthropic.model'),
+                'rates' => UsageCost::rates(config('services.anthropic.model')),
                 'max_tokens' => config('services.anthropic.max_tokens'),
                 'has_key' => filled(config('services.anthropic.key')),
             ],

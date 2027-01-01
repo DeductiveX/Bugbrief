@@ -17,6 +17,7 @@ class AiUsageLog extends Model
         'prompt_tokens',
         'completion_tokens',
         'latency_ms',
+        'estimated_cost_usd',
         'mocked',
         'status',
         'error',

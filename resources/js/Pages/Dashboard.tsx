@@ -1,8 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight, Bug, Clock3, Cpu, DatabaseZap } from 'lucide-react';
+import { ArrowRight, Bug, Clock3, Cpu, DatabaseZap, DollarSign } from 'lucide-react';
 import AppLayout from '../Components/AppLayout';
 import { EmptyState, PageTitle, Panel, SeverityBadge } from '../Components/Ui';
-import { formatDate } from '../lib/utils';
+import { formatCost, formatDate } from '../lib/utils';
 import type { BugAnalysis, UsageLog } from '../types';
 
 export default function Dashboard({
@@ -10,7 +10,7 @@ export default function Dashboard({
     recentAnalyses,
     usageLogs,
 }: {
-    stats: { analyses: number; critical: number; mocked: number; tokens: number };
+    stats: { analyses: number; critical: number; mocked: number; tokens: number; monthCost: number | null; unpriced: number };
     recentAnalyses: BugAnalysis[];
     usageLogs: UsageLog[];
 }) {
@@ -28,7 +28,7 @@ export default function Dashboard({
                 subtitle="Transforme stack traces, mensagens soltas e relatos de bug em relatórios técnicos claros, com issue pronta para o time agir."
             />
 
-            <div className="grid gap-4 md:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 {cards.map(([label, value, Icon]) => (
                     <Panel key={label}>
                         <div className="flex items-center justify-between">
@@ -38,6 +38,18 @@ export default function Dashboard({
                         <p className="mt-4 text-3xl font-semibold text-white">{value}</p>
                     </Panel>
                 ))}
+                <Panel>
+                    <div className="flex items-center justify-between">
+                        <span className="text-sm text-zinc-500">Custo estimado no mês</span>
+                        <DollarSign className="h-4 w-4 text-cyan-300" />
+                    </div>
+                    <p className="mt-4 break-words text-xl font-semibold text-white">{formatCost(stats.monthCost)}</p>
+                    {stats.unpriced > 0 && (
+                        <Link href="/settings" className="text-xs text-amber-300">
+                            Sem estimativa em {stats.unpriced} {stats.unpriced === 1 ? 'registro' : 'registros'}
+                        </Link>
+                    )}
+                </Panel>
             </div>
 
             <div className="mt-6 grid gap-6 xl:grid-cols-[1.5fr_0.9fr]">

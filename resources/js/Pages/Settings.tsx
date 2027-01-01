@@ -1,13 +1,13 @@
 import AppLayout from '../Components/AppLayout';
 import { PageTitle, Panel } from '../Components/Ui';
-import { formatDate } from '../lib/utils';
+import { formatCost, formatDate } from '../lib/utils';
 import type { UsageLog } from '../types';
 
 export default function Settings({
     settings,
     logs,
 }: {
-    settings: { provider: string; model: string; max_tokens: number; has_key: boolean };
+    settings: { provider: string; model: string; max_tokens: number; has_key: boolean; rates: { input: number; output: number } | null };
     logs: UsageLog[];
 }) {
     return (
@@ -31,6 +31,17 @@ export default function Settings({
                         <div>
                             <dt className="text-xs uppercase text-zinc-500">ANTHROPIC_API_KEY</dt>
                             <dd className="mt-1 text-sm text-white">{settings.has_key ? 'Configurada' : 'Ausente: modo mock'}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-xs uppercase text-zinc-500">Preços por 1.000 tokens</dt>
+                            <dd className="mt-1 text-sm text-white">
+                                {settings.rates
+                                    ? `Entrada ${formatCost(settings.rates.input)} · Saída ${formatCost(settings.rates.output)}`
+                                    : 'Sem preços configurados para este modelo'}
+                            </dd>
+                            <dd className="mt-1 text-xs text-zinc-400">
+                                Ajuste os valores no servidor em <code>config/ai.php</code>. Só afetam novas análises.
+                            </dd>
                         </div>
                     </dl>
                 </Panel>
